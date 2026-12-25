@@ -7,57 +7,51 @@ using PoBBridge.Models;
 
 namespace PoBBridge.Services;
 
-public class PoBBuildService
+public class PoBBuildService(BuildsFolder folderInfo)
 {
-    private readonly string _buildsPath;
-    private readonly bool _isSamplesFolder;
-
-    public PoBBuildService()
-    {
-        (_buildsPath, _isSamplesFolder) = GetBuildsPath();
-    }
+    private readonly BuildsFolder _buildsFolderInfo = folderInfo;
 
     private static IEnumerable<string> GetAvailableBuildFiles(string path) =>
         Directory.EnumerateFiles(path, "*.xml", SearchOption.AllDirectories);
 
-    private static (string, bool) GetBuildsPath()
-    {
-        var path = Environment.GetEnvironmentVariable("POB_BUILDS_PATH");
-
-        if (path is not null && Directory.Exists(path) && GetAvailableBuildFiles(path).Any())
-        {
-            return (path, false);
-        }
-
-        return (Path.Combine(AppContext.BaseDirectory, "samples"), true);
-    }
-
-    public PoBBuildFileInfo[] ListBuilds()
-    {
-        return
-        [
-            .. GetAvailableBuildFiles(_buildsPath)
-                .Select(
-                    (fileName) =>
-                        new PoBBuildFileInfo(
-                            Path.GetFileNameWithoutExtension(fileName),
-                            File.GetLastWriteTime(fileName),
-                            _isSamplesFolder
-                        )
-                ),
-        ];
-    }
-
     private string? FindBuildFile(string buildName)
     {
-        var files = GetAvailableBuildFiles(_buildsPath);
+        if (string.IsNullOrWhiteSpace(_buildsFolderInfo.Path))
+            throw new McpException(
+                "No builds folder set. Set POB_BUILDS_PATH to your Path of Building builds folder, or POB_USE_SAMPLES=true to try the samples."
+            );
+
+        var files = GetAvailableBuildFiles(_buildsFolderInfo.Path);
 
         return files.FirstOrDefault(filePath =>
             Path.GetFileNameWithoutExtension(filePath) == buildName
         );
     }
 
-    public PoBBuildCharacterStats GetCharacterStats(string buildName)
+    public McpResponse<PoBBuildFileInfo[]> ListBuilds()
+    {
+        if (string.IsNullOrWhiteSpace(_buildsFolderInfo.Path))
+            throw new McpException(
+                "No builds folder set. Set POB_BUILDS_PATH to your Path of Building builds folder, or POB_USE_SAMPLES=true to try the samples."
+            );
+
+        return new McpResponse<PoBBuildFileInfo[]>(
+            _buildsFolderInfo.IsSamples,
+            _buildsFolderInfo.Warning,
+            [
+                .. GetAvailableBuildFiles(_buildsFolderInfo.Path)
+                    .Select(
+                        (fileName) =>
+                            new PoBBuildFileInfo(
+                                Path.GetFileNameWithoutExtension(fileName),
+                                File.GetLastWriteTime(fileName)
+                            )
+                    ),
+            ]
+        );
+    }
+
+    public McpResponse<PoBBuildCharacterStats> GetCharacterStats(string buildName)
     {
         var buildFilePath = FindBuildFile(buildName)
             ?? throw new McpException($"Cannot find the build {buildName}. Please check for typos");
@@ -87,43 +81,50 @@ public class PoBBuildService
                 : null; // e.g. "inf"
         }
 
-        return new PoBBuildCharacterStats(
-            Level: int.Parse(level),
-            Life: Get("Life"),
-            Mana: Get("Mana"),
-            EnergyShield: Get("EnergyShield"),
-            CombinedDPS: Get("CombinedDPS"),
-            Spirit: Get("Spirit"),
-            SpiritUnreserved: Get("SpiritUnreserved"),
-            Dex: Get("Dex"),
-            Str: Get("Str"),
-            Int: Get("Int"),
-            Armour: Get("Armour"),
-            Evasion: Get("Evasion"),
-            DeflectionRating: Get("DeflectionRating"),
-            FireResist: Get("FireResist"),
-            FireResistOverCap: Get("FireResistOverCap"),
-            ColdResist: Get("ColdResist"),
-            ColdResistOverCap: Get("ColdResistOverCap"),
-            ChaosResist: Get("ChaosResist"),
-            ChaosResistOverCap: Get("ChaosResistOverCap"),
-            LightningResist: Get("LightningResist"),
-            LightningResistOverCap: Get("LightningResistOverCap"),
-            ClassName: className,
-            AscendClassName: ascendancy
+        return new McpResponse<PoBBuildCharacterStats>(
+            _buildsFolderInfo.IsSamples,
+            _buildsFolderInfo.Warning,
+            new PoBBuildCharacterStats(
+                Level: int.Parse(level),
+                Life: Get("Life"),
+                Mana: Get("Mana"),
+                EnergyShield: Get("EnergyShield"),
+                CombinedDPS: Get("CombinedDPS"),
+                Spirit: Get("Spirit"),
+                SpiritUnreserved: Get("SpiritUnreserved"),
+                Dex: Get("Dex"),
+                Str: Get("Str"),
+                Int: Get("Int"),
+                Armour: Get("Armour"),
+                Evasion: Get("Evasion"),
+                DeflectionRating: Get("DeflectionRating"),
+                FireResist: Get("FireResist"),
+                FireResistOverCap: Get("FireResistOverCap"),
+                ColdResist: Get("ColdResist"),
+                ColdResistOverCap: Get("ColdResistOverCap"),
+                ChaosResist: Get("ChaosResist"),
+                ChaosResistOverCap: Get("ChaosResistOverCap"),
+                LightningResist: Get("LightningResist"),
+                LightningResistOverCap: Get("LightningResistOverCap"),
+                ClassName: className,
+                AscendClassName: ascendancy
+            )
         );
     }
 
-    public ServerInfo GetServerInfo()
+    public McpResponse<ServerInfo> GetServerInfo()
     {
-        return new ServerInfo(
-            Process.GetCurrentProcess().StartTime,
-            _buildsPath,
-            _isSamplesFolder,
-            typeof(PoBBuildService).Assembly.ManifestModule.ModuleVersionId,
-            typeof(PoBBuildService)
-                .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                ?.InformationalVersion
+        return new McpResponse<ServerInfo>(
+            _buildsFolderInfo.IsSamples,
+            _buildsFolderInfo.Warning,
+            new ServerInfo(
+                Process.GetCurrentProcess().StartTime,
+                _buildsFolderInfo.Path,
+                typeof(PoBBuildService).Assembly.ManifestModule.ModuleVersionId,
+                typeof(PoBBuildService)
+                    .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+                    ?.InformationalVersion
+            )
         );
     }
 }

@@ -1,6 +1,6 @@
 namespace PoBBridge.Models;
 
-public record PoBBuildFileInfo(string BuildName, DateTime UpdatedAt, bool IsSample);
+public record PoBBuildFileInfo(string BuildName, DateTime UpdatedAt);
 
 public record PoBBuildCharacterStats(
     int Level,
@@ -28,10 +28,8 @@ public record PoBBuildCharacterStats(
     string AscendClassName
 );
 
-public record ServerInfo(
-    DateTime StartTime,
-    string LoadedBuildsFolder,
-    bool IsUsingSamples,
-    Guid MVID,
-    string? Version
-);
+public record ServerInfo(DateTime StartTime, string? LoadedBuildsFolder, Guid MVID, string? Version);
+
+public record BuildsFolder(string? Path, string? Warning, bool IsSamples);
+
+public record McpResponse<T>(bool IsSampleData, string? Warning, T Data);

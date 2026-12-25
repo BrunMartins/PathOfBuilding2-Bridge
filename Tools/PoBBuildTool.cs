@@ -11,17 +11,27 @@ public static class PoBBuildTool
 {
     [
         McpServerTool,
-        Description("Provides a list of all the available builds in the builds directory")
+        Description("Provides a list of all the available builds in the loaded builds directory")
     ]
-    public static PoBBuildFileInfo[] ListBuilds(PoBBuildService service) => service.ListBuilds();
+    public static McpResponse<PoBBuildFileInfo[]> ListBuilds(PoBBuildService service)
+    {
+        try
+        {
+            return service.ListBuilds();
+        }
+        catch (Exception ex) when (ex is not McpException)
+        {
+            throw new McpException($"{ex.GetType().Name}: {ex.Message}", ex);
+        }
+    }
 
     [
         McpServerTool,
         Description(
-            "Provides relevant character stats for the given build name. Null means PoB has no available data for that stat."
+            "Provides relevant character stats for the given build name. Null as a stat value means PoB has no available data for that stat."
         )
     ]
-    public static PoBBuildCharacterStats GetCharacterStats(
+    public static McpResponse<PoBBuildCharacterStats> GetCharacterStats(
         PoBBuildService service,
         [Description(
             "The build name to get the stats from. Exact build names can be listed via list_builds"
@@ -45,5 +55,6 @@ public static class PoBBuildTool
             "Provides debug server info such as MVID, Version, StartTime, and some service data"
         )
     ]
-    public static ServerInfo GetServerInfo(PoBBuildService service) => service.GetServerInfo();
+    public static McpResponse<ServerInfo> GetServerInfo(PoBBuildService service) =>
+        service.GetServerInfo();
 }

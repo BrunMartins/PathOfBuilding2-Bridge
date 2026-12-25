@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Build the server and call it through the MCP Inspector CLI.
 #
-#   ./mcp.sh                       list all tools
-#   ./mcp.sh list_builds           call a tool
-#   ./mcp.sh echo message="hello"  call a tool with name=value arguments
-#   ./mcp.sh -v list_builds        same, showing the server's info logs
+#   ./test_mcp.sh                  list all tools
+#   ./test_mcp.sh list_builds      call a tool
+#   ./test_mcp.sh get_character_stats buildName=Chayula
+#                                  call a tool with name=value arguments
+#   ./test_mcp.sh -v list_builds   same, showing the server's info logs
 #
-# Set POB_BUILDS_PATH to use your real builds; otherwise the samples are used.
+# Set POB_BUILDS_PATH to use your real builds, or POB_USE_SAMPLES=true to use the
+# samples. If both are set, the samples are used.
 set -euo pipefail
 
 verbose=false
@@ -31,8 +33,14 @@ fi
 if [[ -n "${POB_BUILDS_PATH:-}" ]]; then
   [[ -d "$POB_BUILDS_PATH" ]] || echo "warning: POB_BUILDS_PATH is not a folder: $POB_BUILDS_PATH" >&2
   cmd+=(-e "POB_BUILDS_PATH=$POB_BUILDS_PATH")
-else
-  echo "note: POB_BUILDS_PATH is not set, using samples" >&2
+fi
+
+if [[ -n "${POB_USE_SAMPLES:-}" ]]; then
+  cmd+=(-e "POB_USE_SAMPLES=$POB_USE_SAMPLES")
+fi
+
+if [[ -z "${POB_BUILDS_PATH:-}" && -z "${POB_USE_SAMPLES:-}" ]]; then
+  echo "note: neither POB_BUILDS_PATH nor POB_USE_SAMPLES is set" >&2
 fi
 
 cmd+=("$server")
