@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="PoBBridge.Tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="samples/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

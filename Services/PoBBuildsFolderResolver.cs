@@ -8,9 +8,12 @@ public static class PoBBuildsFolderResolver
     {
         string? warning = null;
 
-        if (useSamples is not null)
+        if (!string.IsNullOrWhiteSpace(useSamples))
         {
-            if (useSamples == "1" || useSamples == "true")
+            if (
+                useSamples == "1"
+                || string.Equals(useSamples, "true", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 if (!string.IsNullOrWhiteSpace(path))
                     warning =
@@ -22,14 +25,17 @@ public static class PoBBuildsFolderResolver
                     true
                 );
             }
-            else
+            else if (
+                useSamples != "0"
+                && !string.Equals(useSamples, "false", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 warning =
                     "WARNING: POB_USE_SAMPLES is set to a value different than '1' or 'true', ignoring.";
             }
         }
 
-        if (string.IsNullOrWhiteSpace(path))
+        if (!string.IsNullOrWhiteSpace(path))
         {
             return new BuildsFolder(path, warning, false);
         }
