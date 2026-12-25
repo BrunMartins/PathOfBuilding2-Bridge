@@ -4,8 +4,17 @@
   "tools": {
     "csharpier": {
       "version": "1.4.3",
-      "commands": ["csharpier"],
+      "commands": [
+        "csharpier"
+      ],
       "rollForward": false
+    },
+    "dotnet-version-cli": {
+      "version": "3.0.3",
+      "commands": [
+        "dotnet-version"
+      ],
+      "rollForward": true
     }
   }
 }
