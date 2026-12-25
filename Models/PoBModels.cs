@@ -1,4 +1,4 @@
-namespace Poe2Mcp.Models;
+namespace PoBBridge.Models;
 
 public record PoBBuildFileInfo(string BuildName, DateTime UpdatedAt, bool IsSample);
 

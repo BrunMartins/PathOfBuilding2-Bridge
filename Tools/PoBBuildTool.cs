@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
-using Poe2Mcp.Models;
-using Poe2Mcp.Services;
+using PoBBridge.Models;
+using PoBBridge.Services;
 
-namespace Poe2Mcp.Tools;
+namespace PoBBridge.Tools;
 
 [McpServerToolType]
 public static class PoBBuildTool

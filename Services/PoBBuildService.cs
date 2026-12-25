@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Reflection;
 using System.Xml.Linq;
 using ModelContextProtocol;
-using Poe2Mcp.Models;
+using PoBBridge.Models;
 
-namespace Poe2Mcp.Services;
+namespace PoBBridge.Services;
 
 public class PoBBuildService
 {

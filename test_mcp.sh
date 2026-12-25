@@ -16,10 +16,10 @@ if [[ "${1:-}" == "-v" ]]; then
 fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-server="$root/bin/Debug/net10.0/Poe2Mcp"
+server="$root/bin/Debug/net10.0/PoBBridge"
 
 # Build output goes to stderr so stdout stays clean JSON (e.g. for jq).
-dotnet build "$root/Poe2Mcp.csproj" --nologo -v quiet >&2
+dotnet build "$root/PoBBridge.csproj" --nologo -v quiet >&2
 
 cmd=(npx -y @modelcontextprotocol/inspector --cli)
 

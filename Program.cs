@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Poe2Mcp.Services;
+using PoBBridge.Services;
 
 var builder = Host.CreateApplicationBuilder();
 builder.Logging.AddConsole(consoleLogOptions =>
