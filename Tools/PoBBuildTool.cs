@@ -1,7 +1,4 @@
 using System.ComponentModel;
-using System.Net.NetworkInformation;
-using System.Xml;
-using System.Xml.Linq;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Poe2Mcp.Models;
@@ -12,13 +9,24 @@ namespace Poe2Mcp.Tools;
 [McpServerToolType]
 public static class PoBBuildTool
 {
-    [McpServerTool, Description("Lists all builds available in the build directory")]
+    [
+        McpServerTool,
+        Description("Provides a list of all the available builds in the builds directory")
+    ]
     public static PoBBuildFileInfo[] ListBuilds(PoBBuildService service) => service.ListBuilds();
 
-    [McpServerTool, Description("Gets relevant character stats for the given build name")]
+    [
+        McpServerTool,
+        Description(
+            "Provides relevant character stats for the given build name. Null means PoB has no available data for that stat."
+        )
+    ]
     public static PoBBuildCharacterStats GetCharacterStats(
         PoBBuildService service,
-        string buildName
+        [Description(
+            "The build name to get the stats from. Exact build names can be listed via list_builds"
+        )]
+            string buildName
     )
     {
         try
@@ -27,10 +35,15 @@ public static class PoBBuildTool
         }
         catch (Exception ex) when (ex is not McpException)
         {
-            throw new McpException($"{ex.GetType().Name}: {ex.Message}");
+            throw new McpException($"{ex.GetType().Name}: {ex.Message}", ex);
         }
     }
 
-    [McpServerTool, Description("Gets server info")]
+    [
+        McpServerTool,
+        Description(
+            "Provides debug server info such as MVID, Version, StartTime, and some service data"
+        )
+    ]
     public static ServerInfo GetServerInfo(PoBBuildService service) => service.GetServerInfo();
 }

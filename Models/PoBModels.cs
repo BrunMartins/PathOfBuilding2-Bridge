@@ -28,4 +28,10 @@ public record PoBBuildCharacterStats(
     string AscendClassName
 );
 
-public record ServerInfo(DateTime StartTime, string LoadedBuildsFolder, bool IsUsingSamples);
+public record ServerInfo(
+    DateTime StartTime,
+    string LoadedBuildsFolder,
+    bool IsUsingSamples,
+    Guid MVID,
+    string? Version
+);

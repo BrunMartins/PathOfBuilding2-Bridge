@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Xml.Linq;
 using ModelContextProtocol;
 using Poe2Mcp.Models;
@@ -16,15 +17,14 @@ public class PoBBuildService
         (_buildsPath, _isSamplesFolder) = GetBuildsPath();
     }
 
+    private static IEnumerable<string> GetAvailableBuildFiles(string path) =>
+        Directory.EnumerateFiles(path, "*.xml", SearchOption.AllDirectories);
+
     private static (string, bool) GetBuildsPath()
     {
         var path = Environment.GetEnvironmentVariable("POB_BUILDS_PATH");
 
-        if (
-            path is not null
-            && Directory.Exists(path)
-            && Directory.EnumerateFiles(path, "*.xml", SearchOption.AllDirectories).Any()
-        )
+        if (path is not null && Directory.Exists(path) && GetAvailableBuildFiles(path).Any())
         {
             return (path, false);
         }
@@ -36,8 +36,7 @@ public class PoBBuildService
     {
         return
         [
-            .. Directory
-                .EnumerateFiles(_buildsPath, "*.xml", SearchOption.AllDirectories)
+            .. GetAvailableBuildFiles(_buildsPath)
                 .Select(
                     (fileName) =>
                         new PoBBuildFileInfo(
@@ -51,7 +50,7 @@ public class PoBBuildService
 
     private string? FindBuildFile(string buildName)
     {
-        var files = Directory.EnumerateFiles(_buildsPath, "*.xml", SearchOption.AllDirectories);
+        var files = GetAvailableBuildFiles(_buildsPath);
 
         return files.FirstOrDefault(filePath =>
             Path.GetFileNameWithoutExtension(filePath) == buildName
@@ -65,27 +64,26 @@ public class PoBBuildService
         var doc = XDocument.Load(buildFilePath);
         var build = doc.Root?.Element("Build")
             ?? throw new McpException("Could not load the Build element");
-        var level = build?.Attribute("level")?.Value
+        var level = build.Attribute("level")?.Value
             ?? throw new McpException("Could not determine character level.");
-        var ascendancy = build?.Attribute("ascendClassName")?.Value
+        var ascendancy = build.Attribute("ascendClassName")?.Value
             ?? throw new McpException("Could not determine character ascendancy.");
-        var className = build?.Attribute("className")?.Value
+        var className = build.Attribute("className")?.Value
             ?? throw new McpException("Could not determine character class.");
 
         var dict = build
-            ?.Elements("PlayerStat")
-            .ToDictionary(b => b.Attribute("stat")!.Value, b => b.Attribute("value")!.Value)
-            ?? throw new McpException($"Could not load data for {buildName}");
+            .Elements("PlayerStat")
+            .ToDictionary(b => b.Attribute("stat")!.Value, b => b.Attribute("value")!.Value);
 
         int? Get(string name)
         {
             if (!dict.TryGetValue(name, out var text))
                 return null; // not in the file
 
-            return double.TryParse(text, CultureInfo.InvariantCulture, out var number)
-                ? double.IsFinite(number)
-                    ? (int)Math.Round(number)
-                    : null
+            return
+                double.TryParse(text, CultureInfo.InvariantCulture, out var number)
+                && double.IsFinite(number)
+                ? (int)Math.Round(number)
                 : null; // e.g. "inf"
         }
 
@@ -118,6 +116,14 @@ public class PoBBuildService
 
     public ServerInfo GetServerInfo()
     {
-        return new ServerInfo(Process.GetCurrentProcess().StartTime, _buildsPath, _isSamplesFolder);
+        return new ServerInfo(
+            Process.GetCurrentProcess().StartTime,
+            _buildsPath,
+            _isSamplesFolder,
+            typeof(PoBBuildService).Assembly.ManifestModule.ModuleVersionId,
+            typeof(PoBBuildService)
+                .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+                ?.InformationalVersion
+        );
     }
 }
