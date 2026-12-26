@@ -1,0 +1,48 @@
+name: Generate Coverage Report
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: write # to publish the coverage badge
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test PoBBridge.Tests --collect:"XPlat Code Coverage" --results-directory coverage
+
+      - name: Coverage summary
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          reportgenerator \
+            -reports:"coverage/**/coverage.cobertura.xml" \
+            -targetdir:report \
+            -reporttypes:"MarkdownSummaryGithub;Badges"
+          cat report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Replaces the "badges" branch, which only holds the badge image.
+      - name: Publish coverage badge
+        if: github.ref == 'refs/heads/master'
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          mkdir badge
+          cp report/badge_linecoverage.svg badge/coverage.svg
+          cd badge
+          git init -q -b badges
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add coverage.svg
+          git commit -qm "Update coverage badge"
+          git push -qf "$REPO_URL" badges
