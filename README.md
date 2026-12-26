@@ -1,9 +1,11 @@
 # PoB Bridge
 
 [![Tests](https://github.com/BrunMartins/PathOfBuilding2-Bridge/actions/workflows/tests.yml/badge.svg)](https://github.com/BrunMartins/PathOfBuilding2-Bridge/actions/workflows/tests.yml)
-[![Coverage](https://raw.githubusercontent.com/BrunMartins/PathOfBuilding2-Bridge/badges/coverage.svg)](https://github.com/BrunMartins/PathOfBuilding2-Bridge/actions/workflows/tests.yml)
+[![Coverage](https://raw.githubusercontent.com/BrunMartins/PathOfBuilding2-Bridge/badges/coverage.svg)](https://github.com/BrunMartins/PathOfBuilding2-Bridge/tree/badges)
 
 An MCP server that lets Claude read your Path of Exile 2 characters from [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) save files, so you don't have to copy and paste your stats.
+
+Could Claude just read the files? Sure, but in the future I'm planning to be able to fetch this data from an API instead of using Path of Building as a middleman.
 
 It runs locally over stdio and only reads your build files. It never changes them.
 

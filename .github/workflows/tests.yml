@@ -31,7 +31,7 @@ jobs:
             -reporttypes:"MarkdownSummaryGithub;Badges"
           cat report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
 
-      # Replaces the "badges" branch, which only holds the badge image.
+      # Replaces the "badges" branch, which only holds the badge and the report.
       - name: Publish coverage badge
         if: github.ref == 'refs/heads/master'
         env:
@@ -39,10 +39,11 @@ jobs:
         run: |
           mkdir badge
           cp report/badge_linecoverage.svg badge/coverage.svg
+          cp report/SummaryGithub.md badge/README.md
           cd badge
           git init -q -b badges
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add coverage.svg
-          git commit -qm "Update coverage badge"
+          git add .
+          git commit -qm "Update coverage"
           git push -qf "$REPO_URL" badges

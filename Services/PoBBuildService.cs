@@ -74,13 +74,13 @@ public class PoBBuildService(BuildsFolder folderInfo)
         var build = doc.Root?.Element("Build")
             ?? throw new McpException("Could not load the Build element");
 
-        if (!int.TryParse(build?.Attribute("level")?.Value, out int level))
+        if (!int.TryParse(build.Attribute("level")?.Value, out int level))
             throw new McpException("Could not determine character level.");
 
-        var ascendancy = build?.Attribute("ascendClassName")?.Value
+        var ascendancy = build.Attribute("ascendClassName")?.Value
             ?? throw new McpException("Could not determine character ascendancy.");
 
-        var className = build?.Attribute("className")?.Value
+        var className = build.Attribute("className")?.Value
             ?? throw new McpException("Could not determine character class.");
 
         Dictionary<string, string> dict = [];
