@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Xml;
 using System.Xml.Linq;
 using ModelContextProtocol;
 using PoBBridge.Models;
@@ -38,6 +39,7 @@ public class PoBBuildService(BuildsFolder folderInfo)
         return new McpResponse<PoBBuildFileInfo[]>(
             _buildsFolderInfo.IsSamples,
             _buildsFolderInfo.Warning,
+            _buildsFolderInfo.Path,
             [
                 .. GetAvailableBuildFiles(_buildsFolderInfo.Path)
                     .Select(
@@ -55,19 +57,37 @@ public class PoBBuildService(BuildsFolder folderInfo)
     {
         var buildFilePath = FindBuildFile(buildName)
             ?? throw new McpException($"Cannot find the build {buildName}. Please check for typos");
-        var doc = XDocument.Load(buildFilePath);
+
+        XDocument doc;
+        try
+        {
+            doc = XDocument.Load(buildFilePath);
+        }
+        catch (XmlException ex)
+        {
+            throw new McpException(
+                $"The {buildName} build file is either not an XML file or its contents are malformed.",
+                ex
+            );
+        }
+
         var build = doc.Root?.Element("Build")
             ?? throw new McpException("Could not load the Build element");
-        var level = build.Attribute("level")?.Value
-            ?? throw new McpException("Could not determine character level.");
-        var ascendancy = build.Attribute("ascendClassName")?.Value
+
+        if (!int.TryParse(build?.Attribute("level")?.Value, out int level))
+            throw new McpException("Could not determine character level.");
+
+        var ascendancy = build?.Attribute("ascendClassName")?.Value
             ?? throw new McpException("Could not determine character ascendancy.");
-        var className = build.Attribute("className")?.Value
+
+        var className = build?.Attribute("className")?.Value
             ?? throw new McpException("Could not determine character class.");
 
-        var dict = build
-            .Elements("PlayerStat")
-            .ToDictionary(b => b.Attribute("stat")!.Value, b => b.Attribute("value")!.Value);
+        Dictionary<string, string> dict = [];
+        foreach (var playerStat in build.Elements("PlayerStat"))
+        {
+            dict[playerStat.Attribute("stat")!.Value] = playerStat.Attribute("value")!.Value;
+        }
 
         int? Get(string name)
         {
@@ -84,8 +104,9 @@ public class PoBBuildService(BuildsFolder folderInfo)
         return new McpResponse<PoBBuildCharacterStats>(
             _buildsFolderInfo.IsSamples,
             _buildsFolderInfo.Warning,
+            buildFilePath,
             new PoBBuildCharacterStats(
-                Level: int.Parse(level),
+                Level: level,
                 Life: Get("Life"),
                 Mana: Get("Mana"),
                 EnergyShield: Get("EnergyShield"),
@@ -117,6 +138,7 @@ public class PoBBuildService(BuildsFolder folderInfo)
         return new McpResponse<ServerInfo>(
             _buildsFolderInfo.IsSamples,
             _buildsFolderInfo.Warning,
+            null,
             new ServerInfo(
                 Process.GetCurrentProcess().StartTime,
                 _buildsFolderInfo.Path,

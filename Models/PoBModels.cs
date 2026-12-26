@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace PoBBridge.Models;
 
 public record PoBBuildFileInfo(string BuildName, DateTime UpdatedAt);
@@ -28,8 +30,16 @@ public record PoBBuildCharacterStats(
     string AscendClassName
 );
 
-public record ServerInfo(DateTime StartTime, string? LoadedBuildsFolder, Guid MVID, string? Version);
+public record ServerInfo(
+    DateTime StartTime,
+    string? LoadedBuildsFolder,
+    Guid MVID,
+    string? Version
+);
 
 public record BuildsFolder(string? Path, string? Warning, bool IsSamples);
 
-public record McpResponse<T>(bool IsSampleData, string? Warning, T Data);
+[Description(
+    "Generic MCP Response, Data Path is null when using the server info tool as it already contains the loaded folder."
+)]
+public record McpResponse<T>(bool IsSampleData, string? Warning, string? DataPath, T Data);
