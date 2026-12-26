@@ -1,4 +1,4 @@
-name: Generate Coverage Report
+name: Tests
 
 on:
   push:
